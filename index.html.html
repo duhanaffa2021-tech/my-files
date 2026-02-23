@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>نشاط ميزان كثيرات الحدود</title>
+    <link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --turquoise: #4F8A8E;
+            --purple: #8B5FA3;
+            --purple-dark: #6A457D;
+            --bg-light: #F0F7F7;
+            --dark: #2D2D2D;
+            --yellow-line: #FFD700;
+        }
+        body { 
+            margin: 0; font-family: 'Scheherazade New', serif; 
+            background: #fafafa; padding: 10px; direction: rtl;
+        }
+
+        .container {
+            max-width: 1200px; margin: 10px auto; background: white;
+            border-radius: 40px; border: 4px dashed var(--turquoise);
+            padding: 25px; display: flex; flex-direction: column; align-items: center;
+        }
+
+        .main-title {
+            text-align: center; color: var(--purple); font-size: 32px;
+            margin: 0 0 10px 0; position: relative; display: inline-block;
+        }
+        .main-title::after {
+            content: ""; display: block; width: 100%; height: 5px;
+            background-color: var(--yellow-line); margin-top: 2px; border-radius: 2px;
+        }
+
+        .top-info { display: flex; gap: 15px; width: 100%; margin: 20px 0; }
+        .info-box { 
+            flex: 1; background: var(--bg-light); border: 2.5px dashed var(--turquoise); 
+            padding: 10px; border-radius: 20px; text-align: center; transition: 0.3s;
+        }
+        .info-box:hover { background: var(--purple) !important; border-color: var(--purple-dark) !important; color: white !important; }
+        .info-box h3 { margin: 0; color: var(--purple); font-size: 22px; }
+        .info-box p { margin: 5px 0 0 0; font-size: 17px; font-weight: bold; }
+        .info-box:hover h3, .info-box:hover p { color: white !important; }
+
+        .mizan-area {
+            width: 100%; height: 320px; position: relative;
+            margin-top: 50px; display: flex; justify-content: center;
+        }
+        .mizan-pole { width: 16px; height: 240px; background: var(--turquoise); border-radius: 10px; position: relative; }
+        
+        .mizan-arm {
+            width: 700px; height: 12px; background: var(--purple);
+            position: absolute; top: 40px; left: 50%; margin-left: -350px;
+            transform-origin: center center;
+        }
+        
+        .swing-animation { animation: swing 4s ease-in-out infinite; }
+        @keyframes swing { 0%, 100% { transform: rotate(4deg); } 50% { transform: rotate(-4deg); } }
+
+        .kaffah-unit { position: absolute; top: 12px; width: 340px; display: flex; flex-direction: column; align-items: center; }
+        .counter-swing-animation { animation: counter-swing 4s ease-in-out infinite; }
+        @keyframes counter-swing { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+        .kaffah-right { right: -170px; }
+        .kaffah-left { left: -170px; }
+
+        .ropes {
+            width: 260px; height: 70px;
+            border-left: 3px dashed var(--purple-dark); border-right: 3px dashed var(--purple-dark);
+            clip-path: polygon(50% 0, 0% 100%, 100% 100%); background: rgba(139, 95, 163, 0.05);
+        }
+
+        .bowl {
+            width: 340px; height: 110px; background: white; border: 3px dashed var(--purple);
+            border-radius: 0 0 170px 170px; display: flex; align-items: center; justify-content: center;
+        }
+
+        .math-expr { font-size: 18px; font-weight: bold; display: flex; align-items: center; gap: 1px; }
+        .frac { display: inline-flex; flex-direction: column; align-items: center; font-size: 14px; line-height: 0.8; }
+        .frac span { border-top: 2px solid var(--dark); padding: 0 3px; }
+        
+        .drop-zone { width: 60px; height: 32px; border: 2px dashed var(--purple); background: #fff; border-radius: 8px; margin: 0 5px; }
+
+        .bank { display: flex; gap: 12px; margin: 20px 0 30px 0; }
+        .drag-item {
+            padding: 8px 20px; background: white; border: 2px solid var(--purple);
+            border-radius: 10px; cursor: grab; font-size: 17px; font-weight: bold;
+            color: var(--purple); transition: 0.3s;
+        }
+        .drag-item:hover { background: var(--purple); color: white; }
+
+        #feedback { font-size: 19px; font-weight: bold; height: 25px; margin-bottom: 10px; }
+
+        #conclusion {
+            width: 70%; 
+            max-width: 650px; 
+            background: var(--bg-light); 
+            border: 2px dashed var(--turquoise); 
+            border-radius: 25px; 
+            padding: 20px; 
+            margin: 30px auto; 
+            display: none; 
+            text-align: center;
+        }
+        #conclusion h2 { font-size: 22px; color: var(--purple); margin-bottom: 15px; }
+        .opt-list { display: grid; grid-template-columns: 1fr; gap: 8px; }
+        .opt-card { background: white; border: 1.5px solid #ccc; padding: 10px; border-radius: 12px; cursor: pointer; font-size: 16px; transition: 0.2s; }
+        .opt-card:hover { border-color: var(--purple); background: #f9f0ff; }
+        #final-feedback { margin-top: 10px; font-size: 18px; font-weight: bold; }
+
+        /* زر إعادة الاستكشاف */
+        #resetBtn {
+            display: none;
+            margin: 20px auto 0;
+            padding: 10px 30px;
+            background-color: var(--purple);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Scheherazade New', serif;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        #resetBtn:hover {
+            background-color: var(--turquoise);
+            transform: scale(1.05);
+            box-shadow: 0 0 15px var(--turquoise);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 class="main-title">هل الكفتان متساويتان؟</h1>
+
+    <div class="top-info">
+        <div class="info-box"><h3>توجيهات النشاط</h3><p>اسحب الحد المناسب وأضعه في المكان الفارغ ليتوازن الميزان.</p></div>
+        <div class="info-box">
+            <h3>ملاحظة</h3>
+            <p>لاحظ الميزان جيداً ،إحدى الكفتين غير مكتملة حاول أن تجعل كفتي الميزان متساويتين.</p>
+        </div>
+    </div>
+
+    <div class="mizan-area">
+        <div class="mizan-pole">
+            <div class="mizan-arm swing-animation" id="arm">
+                <div class="kaffah-unit kaffah-right counter-swing-animation" id="kr">
+                    <div class="ropes"></div>
+                    <div class="bowl"><div class="math-expr">١١س<sup>٦</sup> - <div class="frac">١<span>٤</span></div> س + ٥س<sup>٢</sup> + ٢ س<sup>٤</sup> - ٧</div></div>
+                </div>
+                <div class="kaffah-unit kaffah-left counter-swing-animation" id="kl">
+                    <div class="ropes"></div>
+                    <div class="bowl"><div class="math-expr">- <div class="frac">١<span>٤</span></div> س + ٥س<sup>٢</sup> + <div class="drop-zone" id="target" ondrop="drop(event)" ondragover="allowDrop(event)"></div> + ٢ س<sup>٤</sup> - ٧</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="feedback"></div>
+    <div class="bank">
+        <div class="drag-item" draggable="true" ondragstart="drag(event)" id="c1">١١س<sup>٦</sup></div>
+        <div class="drag-item" draggable="true" ondragstart="drag(event)" id="w1">س<sup>٦</sup></div>
+        <div class="drag-item" draggable="true" ondragstart="drag(event)" id="w2">١١س</div>
+        <div class="drag-item" draggable="true" ondragstart="drag(event)" id="w3">١١</div>
+    </div>
+
+    <div id="conclusion">
+        <h2>متى نقول إن كثيري حدود متساويان؟</h2>
+        <div class="opt-list">
+            <div class="opt-card" onclick="checkFinal(false, this)">إذا تساوت معاملاته ولم تتساوى الدرجة</div>
+            <div class="opt-card" onclick="checkFinal(false, this)">إذا تساوت الدرجة ولم تتساوى المعاملات</div>
+            <div class="opt-card" onclick="checkFinal(true, this)">إذا تساوت معاملاته ودرجته</div>
+            <div class="opt-card" onclick="checkFinal(false, this)">لا يشترط التساوي في المعاملات والدرجة</div>
+        </div>
+        <div id="final-feedback"></div>
+        <button id="resetBtn" onclick="location.reload()">إعادة الاستكشاف</button>
+    </div>
+</div>
+
+<script>
+    function allowDrop(ev) { ev.preventDefault(); }
+    function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+
+    function drop(ev) {
+        ev.preventDefault();
+        const data = ev.dataTransfer.getData("text");
+        const fb = document.getElementById('feedback');
+        if (data === "c1") {
+            const target = document.getElementById('target');
+            target.innerHTML = "١١س<sup>٦</sup>";
+            target.style.cssText = "border:none; width:auto; background:transparent; font-weight:bold;";
+            
+            document.getElementById('arm').classList.remove('swing-animation');
+            document.getElementById('kr').classList.remove('counter-swing-animation');
+            document.getElementById('kl').classList.remove('counter-swing-animation');
+            document.getElementById('arm').style.transform = "rotate(0deg)";
+            
+            fb.innerHTML = "إجابة صحيحة، الميزان متوازن الآن.";
+            fb.style.color = "var(--purple)";
+            
+            document.getElementById('conclusion').style.display = "block";
+        } else {
+            fb.innerHTML = "الإجابة غير صحيحة، الميزان ما زال غير متوازن.";
+            fb.style.color = "var(--turquoise)";
+        }
+    }
+
+    function checkFinal(isCorrect, element) {
+        const finalFb = document.getElementById('final-feedback');
+        document.querySelectorAll('.opt-card').forEach(c => { 
+            c.style.borderColor = "#ccc"; 
+            c.style.background = "white"; 
+        });
+        if(isCorrect) {
+            finalFb.innerHTML = "إجابة صحيحة!";
+            finalFb.style.color = "var(--purple)";
+            element.style.borderColor = "var(--purple)";
+            element.style.background = "#f9f0ff";
+            document.getElementById('resetBtn').style.display = "block";
+        } else {
+            finalFb.innerHTML = "حاول مرة أخرى.";
+            finalFb.style.color = "var(--turquoise)";
+        }
+    }
+</script>
+</body>
+</html>
