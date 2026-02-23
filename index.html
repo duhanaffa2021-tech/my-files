@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بناء جزيء الماء (H₂O)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@500;700&display=swap');
+
+        :root {
+            --steel-blue: #52677D;
+            --mist-grey: #D1D5DB;
+            --warm-cream: #FBD38D;
+            --mustard-yellow: #C1AC23;
+            --deep-mauve: #75445E;
+            --ice-grey: #F2F5F7;
+        }
+
+        body { 
+            font-family: 'Scheherazade New', serif; 
+            background-color: var(--ice-grey); 
+            margin: 0; padding: 10px; display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh; scroll-behavior: smooth;
+        }
+
+        .activity-container {
+            width: 95vw; 
+            max-width: 1200px; 
+            background: white;
+            border: 2px solid var(--mist-grey); border-radius: 30px; padding: clamp(15px, 3vw, 30px);
+            box-sizing: border-box;
+        }
+
+        .main-title-container { text-align: center; margin-bottom: 25px; }
+        .main-title { color: var(--steel-blue); font-size: clamp(24px, 5vw, 34px); font-weight: 700; margin-bottom: 5px; }
+        .yellow-underline { width: 100%; height: 5px; background: var(--mustard-yellow); border-radius: 5px; }
+
+        .audio-icon {
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+            background: var(--mustard-yellow); color: white; width: 28px; height: 28px;
+            border-radius: 50%; margin-left: 8px; vertical-align: middle; transition: 0.2s;
+        }
+        .audio-icon:hover { transform: scale(1.1); }
+        .audio-icon svg { width: 16px; height: 16px; fill: currentColor; }
+
+        .section-header { 
+            color: var(--steel-blue); font-size: clamp(20px, 4vw, 28px); font-weight: bold; 
+            margin: 25px 0; border-right: 5px solid var(--mustard-yellow); padding-right: 15px; 
+        }
+
+        .instruction-note {
+            background-color: #f9f9f9; border-right: 6px solid var(--mustard-yellow);
+            padding: 12px; margin: 15px 0; border-radius: 8px;
+            color: black; font-size: clamp(16px, 3.5vw, 22px); font-weight: bold; text-align: center;
+        }
+
+        .color-legend {
+            display: flex; flex-wrap: wrap; gap: 10px; padding: 10px 15px;
+            border: 2px dashed var(--steel-blue); border-radius: 50px; 
+            margin-bottom: 15px; background: white; justify-content: center;
+        }
+        .legend-item { display: flex; align-items: center; gap: 8px; font-size: clamp(14px, 3vw, 18px); font-weight: bold; color: var(--steel-blue); }
+        .dot { width: 14px; height: 14px; border-radius: 50%; }
+
+        .simulation-area {
+            width: 100%; height: clamp(350px, 70vh, 500px); background: white; border: 6px dashed var(--mist-grey);
+            border-radius: 40px; position: relative; transition: 0.4s; overflow: hidden;
+            touch-action: none;
+        }
+
+        .atom { width: clamp(120px, 25vw, 280px); position: absolute; cursor: grab; z-index: 10; }
+        #atom-o { width: clamp(180px, 35vw, 360px); left: 50%; top: 50%; transform: translate(-50%, -50%); cursor: default; }
+        #atom-h1 { right: 5%; top: 10%; } 
+        #atom-h2 { left: 5%; top: 10%; display: none; } 
+
+        #final-h3 {
+            position: absolute; width: clamp(250px, 80vw, 800px); opacity: 0; z-index: 20; pointer-events: none;
+            left: 50%; top: 50%; transform: translate(-50%, -50%);
+            transition: all 0.8s ease;
+        }
+
+        .bond-svg { 
+            position: absolute; width: 100%; height: 100%; top: 0; left: 0; 
+            pointer-events: none; z-index: 30; 
+        }
+        .bond-path { 
+            fill: none; stroke: var(--mustard-yellow); stroke-width: 5; 
+            stroke-dasharray: 600; stroke-dashoffset: 600; transition: stroke-dashoffset 1.5s ease;
+        }
+
+        /* تعديل الإزاحة لتكون نسبة مئوية (vw) لضمان ثباتها في كل أوضاع الجوال */
+        #path-right { 
+            cx: 50%; cy: 50%; 
+            transform: translateX(clamp(15vw, 20vw, 110px)); 
+        }
+        #path-left { 
+            cx: 50%; cy: 50%; 
+            transform: translateX(clamp(-110px, -20vw, -15vw)); 
+        }
+
+        .draw-active { stroke-dashoffset: 0; filter: drop-shadow(0 0 10px var(--mustard-yellow)); }
+
+        .guide-box {
+            width: 100%; max-width: 600px; background: white; color: var(--steel-blue);
+            padding: 15px; border: 3px dashed var(--mustard-yellow); border-radius: 20px;
+            margin: 15px auto; text-align: center; font-size: clamp(18px, 4vw, 24px); font-weight: bold;
+            transition: 0.3s; box-sizing: border-box;
+        }
+
+        .hidden-section { display: none; opacity: 0; transition: opacity 1s ease; margin-top: 40px; width: 100%; }
+        
+        .question-box { 
+            border: 2px dashed var(--steel-blue); border-radius: 20px; padding: clamp(15px, 3vw, 30px); 
+            margin-bottom: 30px; background: #fff;
+        }
+
+        .btn-option { 
+            display: block; width: 100%; padding: 15px; border: 3px solid var(--mist-grey); border-radius: 12px; 
+            background: white; cursor: pointer; font-family: inherit; font-size: clamp(16px, 3.5vw, 22px); 
+            font-weight: bold; color: var(--steel-blue); transition: 0.3s; text-align: right; margin-bottom: 12px;
+        }
+        .btn-option:hover { background-color: var(--steel-blue); border-color: var(--steel-blue); color: white; }
+        
+        .btn-option.selected-correct { border-color: var(--mustard-yellow) !important; color: black !important; background: #fffdf5 !important; }
+        .btn-option.selected-wrong { border-color: var(--deep-mauve) !important; color: black !important; background: #fff9fb !important; }
+
+        .feedback-area { margin-top: 20px; padding: 20px; border-radius: 12px; display: none; font-weight: bold; font-size: clamp(16px, 3.5vw, 22px); border: 3px dashed; line-height: 1.6; color: black;}
+        .correct-fb { border-color: var(--mustard-yellow); background-color: #fffdf5; }
+        .wrong-fb { border-color: var(--deep-mauve); background-color: #fff9fb; }
+
+        .congrats-card, .summary-box { 
+            border: 4px dashed var(--mustard-yellow); border-radius: 25px; padding: 20px; 
+            background: #fffdf5; color: var(--steel-blue); text-align: center;
+            margin-top: 30px; animation: gentleZoom 4s infinite ease-in-out;
+        }
+        .congrats-card h3 { margin: 0; font-size: clamp(24px, 5vw, 32px); color: var(--mustard-yellow); }
+        
+        .reset-btn {
+            background: var(--steel-blue); color: white; border: 2px solid var(--mustard-yellow);
+            padding: 10px 40px; border-radius: 30px; font-size: clamp(18px, 4vw, 22px); cursor: pointer;
+            margin: 30px auto; display: block; font-family: inherit; transition: 0.3s;
+        }
+
+        @keyframes gentleZoom {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="activity-container">
+    <div class="main-title-container">
+        <div class="main-title">
+            <span onclick="playAudio('V1')" class="audio-icon"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></span>
+            ثانياً: بناء جزيء الماء (H₂O)
+        </div>
+        <div class="yellow-underline"></div>
+    </div>
+
+    <h2 class="section-header">محاكاة تفاعلية</h2>
+
+    <div class="instruction-note">
+        💡 ملاحظة: اضغط باستمرار على ذرة الهيدروجين لسحبها وتوجيهها نحو مدار الأكسجين تماماً.
+    </div>
+
+    <div class="color-legend">
+        <div class="legend-item"><div class="dot" style="background:var(--mist-grey)"></div> بعيد</div>
+        <div class="legend-item"><div class="dot" style="background:var(--warm-cream)"></div> قريب</div>
+        <div class="legend-item"><div class="dot" style="background:var(--mustard-yellow)"></div> منطقة الربط</div>
+    </div>
+
+    <div class="simulation-area" id="stage">
+        <img src="O 1.png" id="atom-o" class="atom">
+        <img src="H 1.png" id="atom-h1" class="atom">
+        <img src="H 2.png" id="atom-h2" class="atom">
+        <img src="H3.png" id="final-h3">
+
+        <svg class="bond-svg">
+            <ellipse id="path-right" class="bond-path" rx="26" ry="65" />
+            <ellipse id="path-left" class="bond-path" rx="26" ry="65" />
+        </svg>
+    </div>
+
+    <div class="guide-box" id="guide-box">
+        <span id="audio-v2-container"></span>
+        <span id="guide-txt">اسحب ذرة الهيدروجين الأولى نحو الأكسجين للبدء.</span>
+    </div>
+
+    <div id="questions-section" class="hidden-section">
+        <h2 class="section-header">
+            <span onclick="playAudio('V3')" class="audio-icon"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></span>
+            أسئلة تطبيقية
+        </h2>
+        
+        <div class="question-box">
+            <p style="font-size:clamp(20px, 4vw, 26px); font-weight:bold; color:var(--steel-blue);">١. ما الرسم الصحيح لجزيء الكلور (Cl₂)؟</p>
+            <button class="btn-option" onclick="checkAnswer(1, true, this)">Cl–Cl</button>
+            <button class="btn-option" onclick="checkAnswer(1, false, this)">Cl=Cl</button>
+            <button class="btn-option" onclick="checkAnswer(1, false, this)">Cl–Cl–Cl</button>
+            <div id="fb1" class="feedback-area"></div>
+        </div>
+
+        <div class="question-box">
+            <p style="font-size:clamp(20px, 4vw, 26px); font-weight:bold; color:var(--steel-blue);">
+                <span onclick="playAudio('V4')" class="audio-icon"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></span>
+                ٢. ما نوع الرابطة في جزيء الأكسجين (O₂)؟
+            </p>
+            <button class="btn-option" onclick="checkAnswer(2, false, this)">تساهمية أحادية</button>
+            <button class="btn-option" onclick="checkAnswer(2, true, this)">تساهمية ثنائية</button>
+            <button class="btn-option" onclick="checkAnswer(2, false, this)">تساهمية ثلاثية</button>
+            <div id="fb2" class="feedback-area"></div>
+        </div>
+
+        <div id="final-logic-box" style="display:none;">
+            <div class="congrats-card">
+                <h3>
+                    <span onclick="playAudio('V5')" class="audio-icon"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></span>
+                    أحسنت التقدّم!
+                </h3>
+                <p style="font-size: clamp(18px, 4vw, 24px); margin: 15px 0; font-weight: bold;">
+                    الآن أصبحتَ قادراً على التمييز بين الرابطة الأيونيّة التي تعتمد على انتقال الإلكترونات، والرابطة التساهمية التي تعتمد على مشاركة الإلكترونات، وهذا أساس فهم تركيب المواد وخصائصها تماماً.
+                </p>
+            </div>
+
+            <div class="summary-box">
+                <strong style="color: var(--mustard-yellow); font-size: clamp(24px, 5vw, 32px);">
+                    <span onclick="playAudio('V6')" class="audio-icon"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></span>
+                    خلاصة النشاط:
+                </strong>
+                <p style="font-size: clamp(18px, 4vw, 24px); margin: 15px 0; font-weight: bold;">
+                    عندما تتشارك الذرات الإلكترونات، تتكوّن رابطة تساهمية، ففي جزيء الأكسجين (O₂) تكون الرابطة تساهمية ثنائية، وفي الكلور (Cl₂) تكون تساهمية أحادية، بينما في الماء (H₂O) ترتبط ذرتا الهيدروجين بالأكسجين بروابط تساهمية .
+                </p>
+            </div>
+            
+            <button class="reset-btn" onclick="location.reload()">إعادة الاستكشاف</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function playAudio(file) {
+        new Audio(file + '.wav').play().catch(e => console.log('Audio file not found'));
+    }
+
+    const h1 = document.getElementById('atom-h1'), h2 = document.getElementById('atom-h2');
+    const oxygen = document.getElementById('atom-o'), finalH3 = document.getElementById('final-h3');
+    const guideTxt = document.getElementById('guide-txt'), stage = document.getElementById('stage');
+
+    let h1Locked = false, h2Locked = false, activeAtom = null, isDragging = false;
+    let score = { q1: false, q2: false };
+
+    function initDrag(el, isH1) {
+        const start = (e) => {
+            if ((isH1 && h1Locked) || (!isH1 && h2Locked)) return;
+            activeAtom = el; isDragging = true; el.style.zIndex = 100;
+        };
+        el.onmousedown = start;
+        el.ontouchstart = (e) => {
+            start(e.touches[0]);
+            e.preventDefault(); 
+        };
+    }
+
+    initDrag(h1, true); initDrag(h2, false);
+
+    const handleMove = (e) => {
+        if (!isDragging || !activeAtom) return;
+        const sRect = stage.getBoundingClientRect();
+        const clientX = e.clientX || (e.touches ? e.touches[0].clientX : 0);
+        const clientY = e.clientY || (e.touches ? e.touches[0].clientY : 0);
+        
+        activeAtom.style.left = (clientX - sRect.left - activeAtom.offsetWidth / 2) + 'px';
+        activeAtom.style.top = (clientY - sRect.top - activeAtom.offsetHeight / 2) + 'px';
+        activeAtom.style.right = 'auto';
+        updateFeedback();
+    };
+
+    window.onmousemove = handleMove; window.ontouchmove = handleMove;
+
+    window.onmouseup = window.ontouchend = () => {
+        if (!activeAtom) return;
+        const oRect = oxygen.getBoundingClientRect();
+        const aRect = activeAtom.getBoundingClientRect();
+        const dx = (aRect.left + aRect.width/2) - (oRect.left + oRect.width/2);
+        const dy = (aRect.top + aRect.height/2) - (oRect.top + oRect.height/2);
+        const dist = Math.sqrt(dx*dx + dy*dy);
+
+        const threshold = window.innerWidth < 600 ? 80 : 120;
+        const maxDist = window.innerWidth < 600 ? 150 : 195;
+
+        if (dist >= threshold && dist <= maxDist) {
+            if (activeAtom === h1 && dx > 0) {
+                h1Locked = true; h1.style.opacity = "0.2";
+                h2.style.display = "block";
+                guideTxt.innerText = "رائع، ثبتت الذرة الأولى! الآن اسحب الذرة الثانية من جهة اليسار.";
+                stage.style.borderColor = "var(--mist-grey)";
+            } else if (activeAtom === h2 && dx < 0) {
+                h2Locked = true; h2.style.opacity = "0.2";
+                document.getElementById('audio-v2-container').innerHTML = `<span onclick="playAudio('V2')" class="audio-icon"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></span>`;
+                guideTxt.innerText = "مذهل! لقد تم بناء جزيء الماء بنجاح.";
+                playAudio('V2');
+                finish();
+            }
+        } else {
+            if (!h1Locked) guideTxt.innerText = "حاول تقريب الذرة أكثر من منطقة التداخل.";
+            else if (!h2Locked) guideTxt.innerText = "اقترب أكثر بالذرة الثانية لتكوين الرابطة.";
+        }
+        isDragging = false; activeAtom = null;
+    };
+
+    function updateFeedback() {
+        if (!activeAtom) return;
+        const oRect = oxygen.getBoundingClientRect();
+        const aRect = activeAtom.getBoundingClientRect();
+        const dx = (aRect.left + aRect.width/2) - (oRect.left + oRect.width/2);
+        const dy = (aRect.top + aRect.height/2) - (oRect.top + oRect.height/2);
+        const dist = Math.sqrt(dx*dx + dy*dy);
+
+        const far = window.innerWidth < 600 ? 180 : 280;
+        const near = window.innerWidth < 600 ? 150 : 185;
+
+        if (dist > far) {
+            stage.style.borderColor = "var(--mist-grey)";
+            guideTxt.innerText = "استمر في السحب نحو المركز...";
+        } else if (dist > near) {
+            stage.style.borderColor = "var(--warm-cream)";
+            guideTxt.innerText = "أنت تقترب.. المدارات بدأت تتداخل.";
+        } else {
+            stage.style.borderColor = "var(--mustard-yellow)";
+            guideTxt.innerText = "أنت في منطقة الترابط الآن! اترك الذرة لتثبيتها.";
+        }
+    }
+
+    function finish() {
+        setTimeout(() => {
+            h1.style.display = h2.style.display = oxygen.style.display = "none";
+            finalH3.style.opacity = "1";
+            document.getElementById('path-left').classList.add('draw-active');
+            document.getElementById('path-right').classList.add('draw-active');
+            setTimeout(() => {
+                const qs = document.getElementById('questions-section');
+                qs.style.display = 'block';
+                setTimeout(() => { qs.style.opacity = '1'; qs.scrollIntoView({ behavior: 'smooth' }); }, 100);
+            }, 1500);
+        }, 800);
+    }
+
+    function checkAnswer(qNum, isCorrect, btn) {
+        const parent = btn.parentElement;
+        parent.querySelectorAll('.btn-option').forEach(b => b.classList.remove('selected-correct', 'selected-wrong'));
+        btn.classList.add(isCorrect ? 'selected-correct' : 'selected-wrong');
+        const fb = document.getElementById('fb' + qNum);
+        fb.style.display = 'block';
+        fb.className = 'feedback-area ' + (isCorrect ? 'correct-fb' : 'wrong-fb');
+        
+        const iconHtml = (id) => `<span onclick="playAudio('${id}')" class="audio-icon"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></span>`;
+
+        if (qNum === 1) {
+            if(isCorrect) {
+                fb.innerHTML = iconHtml('F1') + "رائع! ذرتا الكلور تشتركان بزوج واحد من الإلكترونات، لذلك يتكوّن رابط واحد بينهما.";
+                playAudio('F1');
+                score.q1 = true;
+            } else {
+                fb.innerHTML = iconHtml('F2') + "انتبه؛ Cl=Cl يعني رابطة مزدوجة وهي غير صحيحة هنا، و Cl–Cl–Cl لا يمثل جزيئاً صحيحاً.";
+                playAudio('F2');
+            }
+        } else {
+            if(isCorrect) {
+                fb.innerHTML = iconHtml('F3') + "صحيح! تشارك ذرتا الأكسجين بزوجين من الإلكترونات، وهذا يميّز الرابطة الثنائية.";
+                playAudio('F3');
+                score.q2 = true;
+            } else {
+                fb.innerHTML = iconHtml('F4') + "راجع عدد الإلكترونات المشتركة بين الذرتين: زوج واحد يعني رابطة أحادية، زوجان يعني ثنائية، وثلاثة أزواج تعني ثلاثية.";
+                playAudio('F4');
+            }
+        }
+
+        if (score.q1 && score.q2) {
+            const final = document.getElementById('final-logic-box');
+            final.style.display = 'block';
+            setTimeout(() => { final.style.opacity = '1'; }, 100);
+        }
+    }
+</script>
+</body>
+</html>
